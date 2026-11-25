@@ -1,0 +1,39 @@
+# Persönliche Daten nie hochladen: Bibliothek (Bearbeitungen, Tags, Dateinamen), Speicherort, Backups
+photo-editor-library.json
+photo-editor-config.json
+photo-editor-settings.json
+mini-lightroom.json
+backups/
+*.tmp
+*.bak
+*.log
+
+# Fotos
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.heic
+*.tif
+*.tiff
+*.cr2
+*.cr3
+*.nef
+*.arw
+*.dng
+*.JPG
+*.JPEG
+*.PNG
+_gelöscht/
+
+# Werkzeuge
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.idea/
+.env
+Thumbs.db
+desktop.ini
+.DS_Store
