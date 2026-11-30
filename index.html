@@ -338,6 +338,10 @@ body.nofolder #btnSide{display:none}
 #side .lookchips.wbrow{flex-wrap:nowrap;gap:4px}
 #side .lookchips.wbrow button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px 0}
 #side .lookchips.wbrow button.on{background:var(--ds-primary);color:var(--ds-primary-text)}
+#anim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:#fff}
+#btnSubs.ib{padding:6px 9px;background:var(--ds-field);color:var(--ds-text-dim)}
+#btnSubs.ib.on{background:var(--ds-active-strong);color:#fff}
+body.nofolder #btnSubs{display:none}
 </style>
 <link rel="stylesheet" href="design-system.css"><!-- gemeinsames Design-System -->
 </head>
@@ -346,6 +350,7 @@ body.nofolder #btnSide{display:none}
   <div id="top">
     <div class="dd" id="ddFolder"><button id="btnOpen" class="primary ib" title="Ordner öffnen / zuletzt geöffnete Ordner" aria-label="Ordner öffnen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12V4c0-.6.4-1 1-1h3l1.5 1.5H12c.6 0 1 .4 1 1V7"/><path d="M2 12l2-5h10.5l-2 5z"/></svg></button><div class="ddm"></div></div>
     <span id="fname" title="Ordner wechseln"></span>
+    <button id="btnSubs" class="ib on" disabled aria-label="Unterordner anzeigen" title="Unterordner anzeigen: Bilder aus allen Unterordnern mit ins Raster nehmen. Empfehlung: ausschalten, wenn du nur diesen einen Ordner sichten willst – große Ordner laden dann schneller."><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 3.2c0-.4.3-.7.7-.7h2.3l1 1.1h3.4c.4 0 .7.3.7.7v2.2c0 .4-.3.7-.7.7H2.5a.7.7 0 0 1-.7-.7z"/><path d="M3.8 7.2v5.3h3"/><path d="M6.8 10.7c0-.4.3-.7.7-.7h1.8l.9 1h3.3c.4 0 .7.3.7.7v1.8c0 .4-.3.7-.7.7H7.5a.7.7 0 0 1-.7-.7z"/></svg></button>
     <div class="seg" id="viewToggle">
       <button data-v="grid" class="on" title="Raster (G)"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></button>
       <button data-v="loupe" title="Einzelbild (E)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/></svg></button>
@@ -373,7 +378,7 @@ body.nofolder #btnSide{display:none}
     <div id="center">
       <div id="gridView"><div id="grid"></div></div>
       <div id="loupe">
-        <div id="stage"><div id="cw"><canvas id="lc"></canvas><canvas id="ov"></canvas></div></div>
+        <div id="stage"><div id="cw"><canvas id="lc"></canvas><img id="anim" alt="" style="display:none"><canvas id="ov"></canvas></div></div>
         <div id="lbar"><span id="lname"></span><span id="lcount"></span><span id="lmarks"></span><span style="flex:1"></span><span>Halte <kbd>V</kbd> für Vorher</span></div>
       </div>
       <div id="welcome">
@@ -382,7 +387,7 @@ body.nofolder #btnSide{display:none}
         <div class="tag">Sortieren, bearbeiten und exportieren – direkt im Browser.</div>
         <div class="wrow"><button id="btnOpen2" class="primary"><svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5c0-.6.4-1 1-1h3l1.5 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>Ordner öffnen</button></div>
         <div class="fmts">
-          <div><b>Bilder</b><span>JPG · PNG · WebP</span></div>
+          <div><b>Bilder</b><span>JPG · PNG · GIF · WebP · AVIF · BMP</span></div>
           <div><b>Export</b><span>JPG in wählbaren Größen</span></div>
           <div><b>Originale</b><span>bleiben unverändert</span></div>
         </div>
@@ -407,7 +412,8 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const coll=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
-const IMG_RE=/\.(jpe?g|png|webp)$/i;
+const IMG_RE=/\.(jpe?g|jfif|png|gif|webp|avif|bmp)$/i;
+const isGif=img=>/\.gif$/i.test(img.name);
 const FOLDER_ICON='<svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5c0-.6.4-1 1-1h3l1.5 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>';
 const RESET_ICON='<svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.7-3.8M3 2.2v3h3"/></svg>';
 const TRASH_ICON='<svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.2c0 .5.4.8.9.8h4.8c.5 0 .9-.3.9-.8L12 4M6.8 7v4M9.2 7v4"/></svg>';
@@ -641,18 +647,23 @@ async function importLegacy(found,list,images,settings,root){
   const byName=new Map(list.map(i=>[i.name,i])),items=[];let broken=0;
   for(const f of found){try{const file=await f.handle.getFile(),text=await file.text(),d=JSON.parse(text);
       if(d&&d.v===1&&d.images&&typeof d.images==='object')items.push({...f,text,d,time:file.lastModified})}catch(e){console.warn('Alte Einstellungsdatei nicht lesbar',f.prefix+f.name,e);broken++}}
-  items.sort((a,b)=>a.time-b.time);const done=[],unmatched=[];
+  items.sort((a,b)=>a.time-b.time);const done=[],unmatched=[],oldPrefs={},oldExport={};let oldRecent=[];
   for(const it of items){const portable=!!it.d.portable;
     if(portable&&it.d.library===LIB.data.id)continue;           // eigener Export zum Weitergeben: liegen lassen
+    // Die neuere Datei im selben Ordner ist aus der alten hervorgegangen: was dort fehlt, wurde bewusst zurückgesetzt
+    const superseded=it.name===LEGACY_JSON&&items.some(o=>o.prefix===it.prefix&&o.name===JSON_NAME&&!o.d.portable&&o.time>=it.time);
+    Object.assign(oldPrefs,it.d.prefs||{});Object.assign(oldExport,it.d.export||{});oldRecent=[...new Set([...((it.d.prefs||{}).recent||[]),...oldRecent])];
+    if(superseded){done.push(it);continue}
     let keep=false;
     for(const [path,raw] of Object.entries(it.d.images)){if(!hasData(raw))continue;const im=byName.get(it.prefix+path);
       if(!im){unmatched.push({from:root+'/'+it.prefix,path,rec:normRec(raw)});continue}
       if(!im.fp){keep=true;continue}                             // Foto nicht lesbar: Datei nicht löschen
       if(!hasData(images[im.name])||(!portable&&it.time>im.vupd))images[im.name]=copyOf(normRec(raw))}
-    const pf=it.d.prefs||{},recent=[...new Set([...(settings.prefs.recent||[]),...(pf.recent||[])])];
-    for(const [k,v] of Object.entries(pf))if(settings.prefs[k]==null)settings.prefs[k]=v;if(recent.length)settings.prefs.recent=recent;
-    for(const [k,v] of Object.entries(it.d.export||{}))if(settings.export[k]==null)settings.export[k]=v;
     if(!keep)done.push(it)}
+  // Vorlieben aus den alten Dateien (neuere gewinnt) nur dort ergänzen, wo die Bibliothek noch nichts hat
+  for(const [k,v] of Object.entries(oldPrefs))if(settings.prefs[k]==null)settings.prefs[k]=v;
+  const recent=[...new Set([...(settings.prefs.recent||[]),...oldRecent])];if(recent.length)settings.prefs.recent=recent;
+  for(const [k,v] of Object.entries(oldExport))if(settings.export[k]==null)settings.export[k]=v;
   return{done,unmatched,broken}}
 async function finishMigration(result,root){
   let removed=0,failed=result.broken;
@@ -729,7 +740,7 @@ uniform vec2 u_cc,u_cs;
 uniform float u_mask;
 vec2 toBase(vec2 q){float c=cos(u_ang),s=sin(u_ang);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);return r/u_base+.5;}
 vec2 toTex(vec2 b){if(u_rot==1)return vec2(b.y,1.-b.x);if(u_rot==2)return vec2(1.-b.x,1.-b.y);if(u_rot==3)return vec2(1.-b.y,b.x);return b;}
-vec3 smp(vec2 q){return texture(u_tex,toTex(toBase(q))).rgb;}
+vec3 smp(vec2 q){vec4 t=texture(u_tex,toTex(toBase(q)));return t.rgb+(1.-t.a);}
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 void main(){
  vec2 uv=vec2(v.x,1.-v.y);
@@ -738,7 +749,8 @@ void main(){
  vec2 b=toBase(q);
  if(b.x<0.||b.x>1.||b.y<0.||b.y>1.){o=vec4(0.);return;}
  float px=u_vs.x/u_outpx.x;
- vec3 c=texture(u_tex,toTex(b)).rgb;
+ vec4 t0=texture(u_tex,toTex(b));
+ vec3 c=t0.rgb+(1.-t0.a);
  const vec3 LW=vec3(.2126,.7152,.0722);
  if(u_shp>0.){float k=u_pxs*px;vec3 bl=(smp(q+vec2(k,0.))+smp(q-vec2(k,0.))+smp(q+vec2(0.,k))+smp(q-vec2(0.,k)))*.25;c+=(c-bl)*u_shp*1.6;}
  if(u_clar!=0.){float R=u_big*px;vec3 bl=smp(q+vec2(R,0.))+smp(q-vec2(R,0.))+smp(q+vec2(0.,R))+smp(q-vec2(0.,R));
@@ -852,9 +864,10 @@ async function loadFolder(h){
   if(LIB.unsaved){toast('Die letzten Änderungen sind noch nicht gespeichert. '+(ONLINE?'Prüfe den Datenordner unten links.':'Läuft das Fenster von Start.bat noch?'),6000);return}
   try{await libLoad()}catch(e){toast(e.message,9000);$('#status').textContent='⚠ '+e.message;throw e}
   $('#status').textContent='Lese Ordner …';const list=[],legacy=[];
+  const withSubs=(LIB.data.prefs||{}).subs!==false;S.subs=withSubs;syncSubsButton();
   const walk=async(dir,prefix)=>{for await(const [name,hd] of dir.entries()){
     if(hd.kind==='file'){if(name===JSON_NAME||name===LEGACY_JSON)legacy.push({dir,name,prefix,handle:hd});else if(IMG_RE.test(name))list.push({name:prefix+name,base:name,folder:prefix.slice(0,-1),dir,handle:hd,size:0,mod:0,ar:null,th:null,cell:null})}
-    else if(hd.kind==='directory'&&name!==TRASH&&!name.startsWith('.'))await walk(hd,prefix+name+'/')}};
+    else if(hd.kind==='directory'&&withSubs&&name!==TRASH&&!name.startsWith('.'))await walk(hd,prefix+name+'/')}};
   await walk(h,'');
   for(let i=0;i<list.length;i+=40)await Promise.all(list.slice(i,i+40).map(async im=>{try{const f=await im.handle.getFile();im.size=f.size;im.mod=f.lastModified}catch{}}));
   $('#status').textContent='Erkenne Fotos …';await addFingerprints(list,h.name);
@@ -867,7 +880,7 @@ async function loadFolder(h){
   {const pf=data.prefs||{};S.sort=pf.sort||'name';S.desc=pf.desc!=null?pf.desc:S.sort==='stars';S.group=pf.group||'none';S.gdesc=pf.gdesc!=null?pf.gdesc:S.group==='stars';S.openTok=(S.openTok||0)+1;syncViewUI()}
   sortImgs();$('#fname').textContent=h.name;$('#welcome').style.display='none';document.body.classList.remove('nofolder');
   setMode('grid');applyFilter();$('#status').textContent=list.length+' Bilder geladen';loadTaken(S.openTok);
-  $('#btnExport').disabled=!list.length;
+  $('#btnExport').disabled=!list.length;syncSubsButton();$('#btnSubs').disabled=false;
   if(migration.done.length||migration.broken)await finishMigration(migration,h.name);else if(collectOpsNeeded())dirty();
 }
 const collectOpsNeeded=()=>S.imgs.some(im=>im.fp&&((im.locNew&&im.vid)||recJson(S.data.images[im.name])!==im.saved));
@@ -924,7 +937,7 @@ function thumbBlob(img){return img._thP||(img._thP=(async()=>{
   if(img.th)return img.th;const key=thKey(img);const r=await idb.get('thumbs',key);if(r&&r.blob){img.th=r.blob;img.ar=r.ar;return img.th}
   const file=await img.handle.getFile();let bm=await createImageBitmap(file,{resizeWidth:480,resizeQuality:'medium'});
   img.ar=bm.width/bm.height;const m=Math.max(bm.width,bm.height),k=Math.min(1,360/m),w=Math.max(1,Math.round(bm.width*k)),h=Math.max(1,Math.round(bm.height*k));
-  const oc=new OffscreenCanvas(w,h);oc.getContext('2d').drawImage(bm,0,0,w,h);bm.close();
+  const oc=new OffscreenCanvas(w,h);{const x=oc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h)}bm.close();
   const blob=await oc.convertToBlob({type:'image/jpeg',quality:.82});img.th=blob;idb.set('thumbs',key,{blob,ar:img.ar});return blob})().finally(()=>{img._thP=null}))}
 async function thumbBitmap(img){return createImageBitmap(await thumbBlob(img))}
 async function limited(items,fn,n=4){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const it=items[i++];try{await fn(it)}catch(e){console.warn(e)}}}))}
@@ -1015,6 +1028,12 @@ const deleteTargets=()=>{const m=S.imgs.filter(i=>rec(i,false).x);if(S.sel.size)
 /* ============================== Einzelansicht ============================== */
 const L={img:null,bm:null,gl:null,raf:0,cropMode:false,g:null,W:0,H:0,drag:null,line:null,hist:null,tok:0,bmImg:null,zi:0,P0:null,full:null,srcKind:'disp',vc:null,gv:null,ztok:0};
 function getLoupeGL(){return L.gl||(L.gl=new GL($('#lc')))}
+function syncSubsButton(){const b=$('#btnSubs');if(!b)return;b.classList.toggle('on',S.subs!==false);b.disabled=!S.dir&&!S.opening}
+async function toggleSubfolders(){if(!S.dir||S.opening)return;const on=S.subs===false;
+  prefs().subs=on;dirty();await saveNow();if(LIB.unsaved){prefs().subs=!on;return toast('Nicht möglich: Die letzten Änderungen sind noch nicht gespeichert.')}
+  const mode=S.mode,name=S.cur&&S.cur.name;if(mode==='loupe')closeLoupe();
+  await openDir(S.dir);const again=S.vis.find(i=>i.name===name);if(again){S.cur=again;S.sel=new Set([again]);paintSel();if(mode==='loupe')openLoupe(again)}
+  toast(on?'Unterordner werden angezeigt':'Nur Bilder direkt in diesem Ordner',2500)}
 function setMode(m){S.mode=m;document.body.classList.toggle('lp',m==='loupe');syncZoomUI();$$('#viewToggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));$('#gridView').style.display=m==='grid'?'block':'none';$('#loupe').style.display=m==='loupe'?'block':'none';
   $('#loupe').classList.toggle('crop',m==='loupe'&&L.cropMode);buildSide()}
 async function openLoupe(img){if(!img)return;S.cur=img;S.sel=new Set([img]);S.anchor=img;setMode('loupe');await showLoupe(img)}
@@ -1034,6 +1053,12 @@ function updateLbar(){const img=S.cur;if(!img)return;const r=rec(img,false),i=S.
 $('#lmarks').addEventListener('click',ev=>{const b=ev.target.closest('[data-k],[data-s],[data-t]');if(!b||!S.cur)return;if(b.dataset.t)toggleTag([S.cur],b.dataset.t,false);else if(b.dataset.s)markOn([S.cur],'s',+b.dataset.s);else markOn([S.cur],b.dataset.k)});
 function requestRender(){if(!L.raf)L.raf=requestAnimationFrame(()=>{L.raf=0;drawLoupe()})}
 const ZSTEPS=[0,.25,.5,1,2,4],ZLBL=['Fit','25 %','50 %','100 %','200 %','400 %'];
+const ANIM={name:null,url:null};
+function syncAnim(img,zoomed){const a=$('#anim'),show=isGif(img)&&!zoomed&&!L.cropMode&&!isEdited(img);
+  if(!show){a.style.display='none';return}
+  if(ANIM.name!==img.name){ANIM.name=img.name;if(ANIM.url)URL.revokeObjectURL(ANIM.url);ANIM.url=null;a.removeAttribute('src');
+    img.handle.getFile().then(f=>{if(ANIM.name!==img.name)return;ANIM.url=URL.createObjectURL(f);a.src=ANIM.url})}
+  a.style.display='block'}
 function drawLoupe(){
   if(S.mode!=='loupe'||!L.img||!L.bm||L.bmImg!==L.img)return;const img=L.img,e=ed(img),g=geom(img,e,L.cropMode);L.g=g;
   $('#cw').classList.remove('ld');
@@ -1045,6 +1070,7 @@ function drawLoupe(){
   else{const sw=Math.max(60,st.clientWidth-24),sh=Math.max(60,st.clientHeight-24),a=g.vs[0]/g.vs[1];
     let w=Math.min(sw,sh*a),h=w/a;if(h>sh){h=sh;w=h*a}L.W=Math.round(w);L.H=Math.round(h);L.vc=[g.vc[0],g.vc[1]]}
   L.gv=G;cw.style.width=L.W+'px';cw.style.height=L.H+'px';cw.classList.toggle('z',zoomed);
+  syncAnim(img,zoomed);
   getLoupeGL().render(e,G,Math.max(1,Math.round(L.W*d)),Math.max(1,Math.round(L.H*d)),{show0:S.show0});
   const ov=$('#ov');if(L.cropMode)drawOverlay(e,g);else if(ov.width)ov.getContext('2d').clearRect(0,0,ov.width,ov.height)}
 window.addEventListener('resize',requestRender);
@@ -1495,7 +1521,7 @@ $('#viewToggle').onclick=ev=>{const b=ev.target.closest('button');if(!b||!S.dir)
 function showSide(on){document.body.classList.toggle('noside',!on);$('#btnSide').classList.toggle('on',on);requestRender()}
 showSide(!matchMedia('(max-width:760px)').matches);   // auf schmalen Bildschirmen beim Start ausgeblendet
 $('#btnSide').onclick=()=>showSide(document.body.classList.contains('noside'));
-setDeleteBtn(0);$('#btnBrush').onclick=toggleBrush;$('#btnExport').onclick=exportDialog;$('#btnDelete').onclick=deleteDialog;
+$('#btnSubs').onclick=toggleSubfolders;setDeleteBtn(0);$('#btnBrush').onclick=toggleBrush;$('#btnExport').onclick=exportDialog;$('#btnDelete').onclick=deleteDialog;
 $('#hints').textContent='P Flag · X vormerken · 0–5 Sterne · A Auto · B Pinsel · C Zuschnitt · V Vorher · Strg+Z rückgängig';
 (async()=>{
   if(!window.showDirectoryPicker){$('#nosupport').style.display='block';$('#btnOpen').disabled=$('#btnOpen2').disabled=true;return}

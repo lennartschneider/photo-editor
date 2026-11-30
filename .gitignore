@@ -14,6 +14,9 @@ backups/
 *.png
 *.webp
 *.gif
+*.bmp
+*.avif
+*.jfif
 *.heic
 *.tif
 *.tiff

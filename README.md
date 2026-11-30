@@ -4,7 +4,8 @@ Ein schlanker Foto-Editor zum Sichten, Bearbeiten und Exportieren, der komplett 
 
 ## Was er kann
 
-- Rasteransicht mit Unterordnern, Sortieren und einklappbaren Gruppen (Ordner, Aufnahme-/Änderungsdatum, Tags, Sterne, Flags)
+- JPG, PNG, GIF, WebP, AVIF und BMP öffnen (animierte GIFs laufen in der Einzelansicht, solange sie unbearbeitet sind; exportiert wird als JPG das erste Bild)
+- Rasteransicht mit abschaltbaren Unterordnern, Sortieren und einklappbaren Gruppen (Ordner, Aufnahme-/Änderungsdatum, Tags, Sterne, Flags)
 - Flaggen, Sterne, Tags, zum Löschen vormerken; gelöschte Fotos landen im Unterordner `_gelöscht`
 - Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Gradationskurve, Weißabgleich mit Pipette, Auto-Optimierung, Filter
 - Zuschneiden auf Seitenformate, Ausrichten, 90°-Drehung, Zoom bis 400 %
@@ -40,7 +41,8 @@ Der Server ist nur vom eigenen Rechner aus erreichbar (`127.0.0.1`), liefert aus
 
 ## Hinweise
 
-- RAW-Formate werden nicht unterstützt.
+- RAW, HEIC und TIFF werden nicht unterstützt, weil der Browser sie nicht lesen kann.
+- Durchsichtige Bereiche werden weiß dargestellt und exportiert.
 - Beim Export bleiben EXIF-Daten nicht erhalten.
 - `design-system.css` und `design-system.js` bestimmen das Aussehen und gehören zur App.
 - Die App kann Fotos löschen. Nutzung auf eigene Verantwortung; sichere wichtige Fotos.
