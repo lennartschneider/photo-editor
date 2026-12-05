@@ -27,6 +27,11 @@ STATIC = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/design-system.css": ("design-system.css", "text/css; charset=utf-8"),
     "/design-system.js": ("design-system.js", "text/javascript; charset=utf-8"),
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json; charset=utf-8"),
+    "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+    "/icon-192.png": ("icon-192.png", "image/png"),
+    "/icon-512.png": ("icon-512.png", "image/png"),
+    "/icon-maskable-512.png": ("icon-maskable-512.png", "image/png"),
 }
 MAX_BODY = 200 * 1024 * 1024
 BACKUP_EVERY = 10 * 60   # höchstens alle 10 Minuten ein neuer Sicherungsstand

@@ -28,6 +28,8 @@ backups/
 *.JPG
 *.JPEG
 *.PNG
+# App-Symbole gehören zum Programm
+!icon-*.png
 _gelöscht/
 
 # Werkzeuge
@@ -40,3 +42,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Persönliche Verknüpfungen
+*.lnk

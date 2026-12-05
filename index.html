@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Photo Editor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f0f10">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1a1c'/%3E%3Cg fill='none' stroke='%23f2f2f4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20l3-5h18l3 5'/%3E%3Crect x='9' y='20' width='46' height='31' rx='8'/%3E%3Ccircle cx='32' cy='35.5' r='8.5'/%3E%3C/g%3E%3Ccircle cx='47' cy='28' r='2.2' fill='%23f2f2f4'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -1521,6 +1525,8 @@ $('#viewToggle').onclick=ev=>{const b=ev.target.closest('button');if(!b||!S.dir)
 function showSide(on){document.body.classList.toggle('noside',!on);$('#btnSide').classList.toggle('on',on);requestRender()}
 showSide(!matchMedia('(max-width:760px)').matches);   // auf schmalen Bildschirmen beim Start ausgeblendet
 $('#btnSide').onclick=()=>showSide(document.body.classList.contains('noside'));
+/* installierbar und offline startbar (nur über https oder localhost möglich) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker:',e));
 $('#btnSubs').onclick=toggleSubfolders;setDeleteBtn(0);$('#btnBrush').onclick=toggleBrush;$('#btnExport').onclick=exportDialog;$('#btnDelete').onclick=deleteDialog;
 $('#hints').textContent='P Flag · X vormerken · 0–5 Sterne · A Auto · B Pinsel · C Zuschnitt · V Vorher · Strg+Z rückgängig';
 (async()=>{

@@ -20,10 +20,16 @@ Benötigt **Chrome oder Edge** am Computer (Ordnerzugriff über die File System 
 
 **Lokal auf dem eigenen Rechner** (z. B. ohne Internet), zusätzlich mit [Python](https://www.python.org/) 3.8 oder neuer:
 
-- **Windows:** `Start.bat` doppelklicken.
-- **Mac / Linux** (ungetestet): im Projektordner `python3 server.py` ausführen und <http://localhost:8765/index.html> öffnen.
+- **Windows:** `Start.bat` doppelklicken. Der Photo Editor öffnet sich in einem eigenen Fenster ohne Adressleiste (Chrome oder Edge im App-Modus; ohne beide im Standardbrowser).
+- **Mac / Linux** (ungetestet): im Projektordner `python3 server.py` ausführen und <http://localhost:8765/index.html> öffnen, oder `python3 app_window.py 8765 http://localhost:8765/index.html` für das App-Fenster.
 
 Das Fenster mit dem Server offen lassen, solange du arbeitest. Ein Doppelklick auf `index.html` reicht nicht.
+
+### Als App installieren (eigenes Fenster und Symbol)
+
+Die Online-Version lässt sich in Chrome oder Edge installieren: auf das Installieren-Symbol in der Adressleiste klicken (oder Menü → „Photo Editor installieren“). Danach startet sie wie ein normales Programm aus dem Startmenü oder der Taskleiste, ohne Adressleiste und mit eigenem Symbol, und die Oberfläche öffnet sich auch ohne Internet. Ein Service Worker hält dafür nur die Programmdateien bereit, deine Fotos und Einstellungen berührt er nicht. Neue Versionen kommen beim nächsten Start mit Internet automatisch an.
+
+Für die lokale Version gibt es auf Wunsch eine Desktop-Verknüpfung mit dem Symbol `icon.ico`: Rechtsklick auf `Start.bat` → „Verknüpfung erstellen“, danach in den Eigenschaften unter „Anderes Symbol“ die Datei `icon.ico` wählen.
 
 ## Wo deine Daten liegen
 

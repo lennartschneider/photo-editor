@@ -1,10 +1,10 @@
 @echo off
-rem Startet Photo Editor: kleiner lokaler Server + Browser. Fenster offen lassen, solange du arbeitest.
+rem Startet Photo Editor: lokaler Server + eigenes Fenster ohne Adressleiste. Dieses Fenster offen lassen, solange du arbeitest.
 cd /d "%~dp0"
 rem Gemeinsames Design-System aktualisieren (holt die aktuelle design-system.css aus ..\Design System)
 if exist "..\Design System\build.py" python "..\Design System\build.py" >nul 2>&1
-rem Browser erst oeffnen, wenn der Server bereit ist (sonst kurz eine Fehlerseite)
-if exist "..\Design System\open_when_ready.py" (start "" /b pythonw "..\Design System\open_when_ready.py" 8765 http://localhost:8765/index.html) else (start "" http://localhost:8765/index.html)
-rem server.py speichert die Einstellungen in photo-editor-library.json in diesem Ordner
+rem App-Fenster (Chrome/Edge im App-Modus) erst oeffnen, wenn der Server bereit ist; ohne Chrome/Edge der Standardbrowser
+start "" /b pythonw "%~dp0app_window.py" 8765 http://localhost:8765/index.html
+rem server.py speichert die Einstellungen in photo-editor-library.json (Ort: unten links in der App aenderbar)
 python server.py
 pause
