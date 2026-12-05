@@ -44,7 +44,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ds-text);margin:0}
 kbd{background:transparent;border:1px solid #2e2e33;border-radius:4px;padding:0 4px;font:var(--ds-font-label) var(--ds-mono);color:#8d8d96;white-space:nowrap}
 
 /* ---- Kopfleiste, Segment-Schalter ---- */
-#top{background:var(--ds-bg);border-bottom:1px solid var(--ds-line);padding:7px 10px;gap:5px}
+#top{background:var(--ds-bg);border-bottom:1px solid var(--ds-line);padding:10px 14px;gap:5px}
 #top .sp{flex:1}
 .seg,.chips{display:flex;background:var(--ds-panel2);border-radius:var(--ds-r-pill);padding:3px;gap:2px}
 .seg button,.chips button{display:flex;align-items:center;border-radius:var(--ds-r-pill);color:#9a9aa2}
